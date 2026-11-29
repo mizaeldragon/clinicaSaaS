@@ -98,7 +98,13 @@ const envSchema = z.object({
   BILLING_GRACE_DAYS: z.coerce.number().default(5),
 
   // ------------------------------------------------------------------ e-mail
-  /** Sem SMTP_HOST o e-mail vira log — desenvolvimento não precisa de caixa. */
+  /**
+   * Envio pela API do Resend, por HTTPS. É o caminho em produção: o Railway
+   * bloqueia SMTP nos planos Free, Trial e Hobby, e lá a conexão SMTP só
+   * espera até desistir. Com a chave definida, o SMTP abaixo é ignorado.
+   */
+  RESEND_API_KEY: z.string().optional(),
+  /** Sem RESEND_API_KEY e sem SMTP_HOST o e-mail vira log — desenvolvimento não precisa de caixa. */
   SMTP_HOST: z.string().optional(),
   SMTP_PORT: z.coerce.number().default(587),
   SMTP_SECURE: z
@@ -107,7 +113,7 @@ const envSchema = z.object({
     .transform((v) => v === 'true'),
   SMTP_USER: z.string().optional(),
   SMTP_PASSWORD: z.string().optional(),
-  MAIL_FROM: z.string().default('CliniStudio <nao-responda@clinistudio.app>'),
+  MAIL_FROM: z.string().default('CliniStudio <nao-responda@clinistudio.com.br>'),
 });
 
 const parsed = envSchema.safeParse(process.env);
@@ -126,8 +132,8 @@ export const env = {
   isDevelopment: parsed.data.NODE_ENV === 'development',
   /** Cobrança só existe se houver chave do Asaas. */
   billingEnabled: Boolean(parsed.data.ASAAS_API_KEY),
-  /** Sem SMTP o e-mail é registrado no log em vez de enviado. */
-  mailEnabled: Boolean(parsed.data.SMTP_HOST),
+  /** Sem Resend e sem SMTP o e-mail é registrado no log em vez de enviado. */
+  mailEnabled: Boolean(parsed.data.RESEND_API_KEY || parsed.data.SMTP_HOST),
 };
 
 export type Env = typeof env;

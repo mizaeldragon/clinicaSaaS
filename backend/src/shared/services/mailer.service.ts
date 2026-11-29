@@ -5,7 +5,12 @@ import { logger } from '../utils/logger';
 /**
  * Envio de e-mail.
  *
- * Sem `SMTP_HOST` o e-mail é registrado no log em vez de enviado — dá para
+ * Dois caminhos: a API do Resend, por HTTPS (`RESEND_API_KEY`), e SMTP
+ * (`SMTP_HOST`). O Resend vem primeiro porque o Railway bloqueia SMTP nos
+ * planos Free, Trial e Hobby — lá a conexão SMTP só fica esperando até o
+ * tempo acabar, e o e-mail nunca sai.
+ *
+ * Sem nenhum dos dois o e-mail é registrado no log em vez de enviado — dá para
  * desenvolver e rodar os testes sem caixa de saída, e o link de redefinir senha
  * aparece no terminal. Em produção, faltar SMTP é um defeito: o aviso sai como
  * `error`, não como `info`.
@@ -25,6 +30,39 @@ export interface MailInput {
 }
 
 let transporter: Transporter | null = null;
+
+/** Quanto esperamos a API do Resend antes de desistir. */
+const RESEND_TIMEOUT_MS = 10_000;
+
+async function enviarPeloResend(input: MailInput, html: string, text: string): Promise<void> {
+  const controle = new AbortController();
+  const prazo = setTimeout(() => controle.abort(), RESEND_TIMEOUT_MS);
+  try {
+    const resposta = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      signal: controle.signal,
+      headers: {
+        Authorization: `Bearer ${env.RESEND_API_KEY}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: env.MAIL_FROM,
+        to: [input.to],
+        subject: input.subject,
+        html,
+        text,
+      }),
+    });
+    if (!resposta.ok) {
+      // O corpo diz o motivo (domínio não verificado, chave inválida...). Não
+      // carrega o conteúdo do e-mail, então pode ir para o log.
+      const motivo = (await resposta.text()).slice(0, 500);
+      throw new Error(`Resend respondeu ${resposta.status}: ${motivo}`);
+    }
+  } finally {
+    clearTimeout(prazo);
+  }
+}
 
 function getTransporter(): Transporter | null {
   if (!env.SMTP_HOST) return null;
@@ -115,9 +153,9 @@ export const mailer = {
   },
 
   async send(input: MailInput): Promise<boolean> {
-    const transport = getTransporter();
+    const transport = env.RESEND_API_KEY ? null : getTransporter();
 
-    if (!transport) {
+    if (!env.RESEND_API_KEY && !transport) {
       // Em desenvolvimento isto é o esperado, e o link do corpo é o que a
       // pessoa precisa. Em produção é falha de configuração.
       const write = env.isProduction ? logger.error.bind(logger) : logger.info.bind(logger);
@@ -141,24 +179,32 @@ export const mailer = {
           action: env.isProduction ? undefined : input.action?.url,
         },
         env.isProduction
-          ? 'E-MAIL NÃO ENVIADO: SMTP_HOST não configurado'
+          ? 'E-MAIL NÃO ENVIADO: nem RESEND_API_KEY nem SMTP_HOST configurados'
           : 'E-mail (SMTP desligado — conteúdo no log)',
       );
       return false;
     }
 
+    const text = input.action ? `${input.text}\n\n${input.action.url}` : input.text;
+    const html = render(input);
+    const via = env.RESEND_API_KEY ? 'resend' : 'smtp';
+
     try {
-      await transport.sendMail({
-        from: env.MAIL_FROM,
-        to: input.to,
-        subject: input.subject,
-        text: input.action ? `${input.text}\n\n${input.action.url}` : input.text,
-        html: render(input),
-      });
-      logger.info({ to: input.to, subject: input.subject }, 'E-mail enviado');
+      if (transport) {
+        await transport.sendMail({
+          from: env.MAIL_FROM,
+          to: input.to,
+          subject: input.subject,
+          text,
+          html,
+        });
+      } else {
+        await enviarPeloResend(input, html, text);
+      }
+      logger.info({ to: input.to, subject: input.subject, via }, 'E-mail enviado');
       return true;
     } catch (error) {
-      logger.error({ error, to: input.to, subject: input.subject }, 'Falha ao enviar e-mail');
+      logger.error({ error, to: input.to, subject: input.subject, via }, 'Falha ao enviar e-mail');
       return false;
     }
   },
