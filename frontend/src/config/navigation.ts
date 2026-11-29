@@ -11,6 +11,7 @@ import {
   BarChart3,
   Settings,
   LayoutDashboard,
+  Globe,
   type LucideIcon,
 } from 'lucide-react';
 import type { ModuleKey, UserRole } from '@/types';
@@ -117,6 +118,14 @@ export const NAV_ITEMS: NavItem[] = [
     permission: 'reports:view',
     group: 'gestão',
   },
+  {
+    label: 'Meu site',
+    to: '/app/site',
+    icon: Globe,
+    module: 'site',
+    permission: 'settings:manage',
+    group: 'gestão',
+  },
   // Configurações não fica no menu lateral: mora no menu da empresa, no topo,
   // junto da identidade e do sair.
 ];
@@ -138,4 +147,5 @@ export const MODULE_ICONS: Record<ModuleKey, LucideIcon> = {
   rentals: KeyRound,
   reports: BarChart3,
   notifications: Settings,
+  site: Globe,
 };

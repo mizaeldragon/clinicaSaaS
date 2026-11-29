@@ -203,6 +203,7 @@ const RECURSOS: { modulo: ModuleKey; texto: string }[] = [
   { modulo: 'commissions', texto: 'Comissões da equipe calculadas sozinhas' },
   { modulo: 'reports', texto: 'Relatórios de faturamento e desempenho' },
   { modulo: 'reports', texto: 'Inteligência: risco de falta, encaixes e resumo do mês' },
+  { modulo: 'site', texto: 'Site pronto do seu espaço, sempre atualizado' },
   { modulo: 'resources', texto: 'Salas, cadeiras e equipamentos sem conflito' },
   { modulo: 'rentals', texto: 'Aluguel de espaço por turno, diária ou mês' },
   { modulo: 'rentals', texto: 'Contrato, cobrança e login de cada locatária' },
@@ -281,6 +282,10 @@ const DUVIDAS = [
   [
     'A inteligência vem em qual plano?',
     'No Pro e no Premium. O Starter tem agenda, clientes, serviços e caixa; risco de falta, encaixes e resumo do mês entram junto com os relatórios, a partir do Pro.',
+  ],
+  [
+    'Como funciona o site do espaço?',
+    'No Pro e no Premium você ganha um site pronto: escolhe o estilo, sobe as fotos da galeria e do antes e depois, e publica. Serviços, preços, equipe e horários vêm do sistema, sempre atualizados. Ele abre no endereço do CliniStudio sem custo; para usar um domínio seu, como studiodalu.com.br, há um adicional na mensalidade.',
   ],
 ];
 
@@ -601,6 +606,57 @@ export function LandingPage() {
               <a href="#planos" className="lp-btn-mini">
                 Ver plano Premium
               </a>
+            </article>
+
+            {/* Ocupa a fileira inteira: a grade de cima fica fechada em 3×2 em
+                qualquer largura, e o site — o que o cliente da dona vê — ganha
+                espaço para mostrar como fica. */}
+            <article className="lp-modulo lp-modulo-site">
+              <span className="lp-modulo-halo" aria-hidden />
+              <div className="lp-modulo-topo">
+                <span className="lp-modulo-tag">Vitrine</span>
+                <span className="lp-modulo-num">07</span>
+              </div>
+              <div className="lp-modulo-site-grade">
+                <div className="lp-modulo-site-texto">
+                  <h3>O site do seu espaço, pronto</h3>
+                  <p>
+                    Escolha o estilo, suba as fotos e publique. Serviços, preços, equipe e horários
+                    saem do sistema e se atualizam sozinhos — e cada botão leva a cliente direto
+                    para agendar. Quer o seu próprio endereço, como studiodalu.com.br? É um
+                    adicional na mesma mensalidade.
+                  </p>
+                  <span className="lp-modulo-plano">Pro e Premium</span>
+                  <div className="lp-modulo-rodape">
+                    <b>Sem programador</b>
+                    <span>você só escolhe as fotos</span>
+                  </div>
+                </div>
+                <div className="lp-site-mock" aria-hidden>
+                  <div className="lp-site-mock-barra">
+                    <i />
+                    <i />
+                    <i />
+                    <span>studiodalu.com.br</span>
+                  </div>
+                  <div className="lp-site-mock-corpo">
+                    <div className="lp-site-mock-hero">
+                      <div>
+                        <b />
+                        <b />
+                        <em />
+                        <u>Agendar horário</u>
+                      </div>
+                      <figure />
+                    </div>
+                    <div className="lp-site-mock-fotos">
+                      <figure />
+                      <figure />
+                      <figure />
+                    </div>
+                  </div>
+                </div>
+              </div>
             </article>
           </div>
         </div>

@@ -14,7 +14,9 @@ interface PublicLinkCardProps {
 
 /** Endereço completo do link público, pronto para colar no Instagram. */
 export function publicBookingUrl(companySlug: string, professionalSlug?: string | null): string {
-  const path = professionalSlug ? `/e/${companySlug}/${professionalSlug}` : `/e/${companySlug}`;
+  const path = professionalSlug
+    ? `/${companySlug}/agendar/${professionalSlug}`
+    : `/${companySlug}/agendar`;
   return `${window.location.origin}${path}`;
 }
 

@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { addDays, format, isSameDay } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import {
@@ -43,8 +43,8 @@ const STEP_LABELS: Record<Exclude<Step, 'done'>, string> = {
 /**
  * Página pública de agendamento, em dois formatos:
  *
- * - `/e/{empresa}` — a vitrine do espaço inteiro, com todas as profissionais;
- * - `/e/{empresa}/{profissional}` — o link individual, que cada uma divulga
+ * - `/{empresa}/agendar` — a vitrine do espaço inteiro, com todas as profissionais;
+ * - `/{empresa}/agendar/{profissional}` — o link individual, que cada uma divulga
  *   para as próprias clientes. A dona do espaço tem o dela e cada locatária
  *   tem o seu.
  */
@@ -89,6 +89,23 @@ export function PublicBookingPage() {
   useEffect(() => {
     if (data?.company.primaryColor) applyBrandColor(data.company.primaryColor);
   }, [data]);
+
+  /*
+   * Quem chega pelo "Agendar" de um serviço no site já escolheu o serviço: o
+   * link traz ?servico= e a página abre direto no calendário. Uma vez só — se
+   * ela voltar para trocar de serviço, a escolha é dela.
+   */
+  const [searchParams] = useSearchParams();
+  const servicoDoLink = searchParams.get('servico');
+  const servicoAplicado = useRef(false);
+  useEffect(() => {
+    if (servicoAplicado.current || !servicoDoLink || !data) return;
+    servicoAplicado.current = true;
+    if (data.services.some((s) => s.id === servicoDoLink)) {
+      setServiceId(servicoDoLink);
+      setStep('date');
+    }
+  }, [data, servicoDoLink]);
 
   const service = useMemo(
     () => data?.services.find((s) => s.id === serviceId),
@@ -782,7 +799,7 @@ function Confirmation({
             Guarde este link — por ele você remarca ou cancela sozinha, sem precisar ligar.
           </p>
           <Button asChild variant="outline" size="sm" className="mt-3 w-full">
-            <a href={`/e/${slug}/agendamento/${result.token}`}>
+            <a href={`/${slug}/agendamento/${result.token}`}>
               <CalendarDays />
               Abrir meu horário
             </a>

@@ -59,8 +59,9 @@ const run = async () => {
   const bella = await login('admin@clinicabella.com', 'bella@12345');
   check('login admin da Clínica Bella', Boolean(bella.accessToken));
   check(
-    'clínica no plano Pro fica sem aluguel e sem salas',
-    bella.company.modules.length === 8 &&
+    'clínica no plano Pro fica sem aluguel e sem salas, e com o site',
+    bella.company.modules.length === 9 &&
+      bella.company.modules.includes('site') &&
       !bella.company.modules.includes('rentals') &&
       !bella.company.modules.includes('resources') &&
       bella.company.modules.includes('reports'),
@@ -334,8 +335,9 @@ const run = async () => {
   });
   check('nova empresa é criada', nova.status === 201, JSON.stringify(nova.data?.error));
   check(
-    'no Pro, ela já nasce com tudo do plano — e sem Aluguel nem salas',
-    nova.data.company.modules.length === 8 &&
+    'no Pro, ela já nasce com tudo do plano — site incluso, e sem Aluguel nem salas',
+    nova.data.company.modules.length === 9 &&
+      nova.data.company.modules.includes('site') &&
       !nova.data.company.modules.includes('rentals') &&
       !nova.data.company.modules.includes('resources'),
     JSON.stringify(nova.data.company?.modules),
@@ -366,6 +368,26 @@ const run = async () => {
   check(
     'e a API já aceita /rentals sem passar por wizard nenhum',
     (await api('/rentals', { token: novaPremium.data.accessToken })).status === 200,
+  );
+
+  // O endereço público é clinistudio.com.br/{slug}: uma empresa chamada
+  // "Login" não pode tomar o lugar da tela de entrar.
+  const chamadaLogin = await api('/auth/register', {
+    method: 'POST',
+    body: {
+      company: { name: 'Login', type: 'BEAUTY_SALON' },
+      admin: {
+        name: 'Dona do Login',
+        email: `login${Date.now()}@teste.com`,
+        password: 'pitanga-sossegada-38',
+      },
+      planSlug: 'starter',
+    },
+  });
+  check(
+    'empresa com nome de página do sistema ganha outro endereço',
+    chamadaLogin.status === 201 && chamadaLogin.data.company.slug === 'login-2',
+    JSON.stringify(chamadaLogin.data?.company?.slug ?? chamadaLogin.data),
   );
 
   const semAluguel = await api('/onboarding/complete', {
@@ -714,6 +736,88 @@ const run = async () => {
     body: pngDeVerdade,
   });
   check('e um PNG de verdade passa', uploadOk.status === 201, String(uploadOk.status));
+
+  // --- Site do espaço -------------------------------------------------------
+  console.log('\n=== Site do espaço ===');
+  const editor = await api('/site', { token: bella.accessToken });
+  check('o Pro abre o editor do site', editor.status === 200, String(editor.status));
+
+  const publico = await api('/public-site/s/clinica-bella');
+  check(
+    'o site publicado abre para qualquer pessoa, com os serviços',
+    publico.status === 200 && publico.data.services.length > 0,
+    String(publico.status),
+  );
+  // O botão "Agendar" só aponta para o link quando a agenda online está ligada;
+  // desligada, o site leva para o WhatsApp.
+  const bellaEmpresa = await db.company.findFirst({ where: { slug: 'clinica-bella' } });
+  check(
+    'o botão de agendar segue a agenda online da empresa',
+    bellaEmpresa.publicBookingEnabled
+      ? String(publico.data.bookingUrl).endsWith('/clinica-bella/agendar')
+      : publico.data.bookingUrl === null,
+    String(publico.data.bookingUrl),
+  );
+  check(
+    'e não expõe a verificação do domínio nem dados internos',
+    publico.status === 200 &&
+      !('customDomainVerification' in publico.data.site) &&
+      !('companyId' in publico.data.site) &&
+      publico.data.testimonials.every((t) => !('companyId' in t)),
+  );
+
+  const cors = await fetch(`${BASE}/public-site/s/clinica-bella`, {
+    headers: { Origin: 'https://studiodalu.com.br' },
+  });
+  check(
+    'o site responde a outro domínio, mas sem credenciais',
+    cors.headers.get('access-control-allow-origin') === 'https://studiodalu.com.br' &&
+      cors.headers.get('access-control-allow-credentials') !== 'true',
+  );
+
+  const fotoDeFora = await api('/site/photos', {
+    method: 'POST',
+    token: bella.accessToken,
+    body: { kind: 'GALLERY', url: 'https://outro-site.com/foto.webp' },
+  });
+  check('foto que não foi enviada pela empresa é recusada', fotoDeFora.status === 400, String(fotoDeFora.status));
+
+  await api('/site', { method: 'PATCH', token: bella.accessToken, body: { published: false } });
+  const despublicado = await api('/public-site/s/clinica-bella');
+  check('site despublicado sai do ar', despublicado.status === 404, String(despublicado.status));
+  await api('/site', { method: 'PATCH', token: bella.accessToken, body: { published: true } });
+
+  const luSite = await api('/site', { token: lu.accessToken });
+  check(
+    'o Starter não chega no editor do site pela API',
+    luSite.status === 403 && luSite.data.error.code === 'MODULE_DISABLED',
+    String(luSite.status),
+  );
+  const luEmpresa = await db.company.findFirst({ where: { name: 'Studio Nails Lu' } });
+  const luPublico = await api(`/public-site/s/${luEmpresa.slug}`);
+  check('nem tem site no ar', luPublico.status === 404, String(luPublico.status));
+
+  // Domínio próprio: .localhost só é aceito fora de produção, para este teste.
+  const dominio = await api('/site/domain', {
+    method: 'PUT',
+    token: bella.accessToken,
+    body: { domain: 'smoke-bella.localhost' },
+  });
+  const peloDominio = await api('/public-site/d/smoke-bella.localhost');
+  check(
+    'contratar o domínio próprio põe o site no ar nele',
+    dominio.status === 200 && peloDominio.status === 200,
+    `${dominio.status}/${peloDominio.status}`,
+  );
+  const reservado = await api('/site/domain', {
+    method: 'PUT',
+    token: bella.accessToken,
+    body: { domain: 'clinistudio.com.br' },
+  });
+  check('domínio do próprio CliniStudio é recusado', reservado.status === 400, String(reservado.status));
+  await api('/site/domain', { method: 'DELETE', token: bella.accessToken });
+  const depoisDeCancelar = await api('/public-site/d/smoke-bella.localhost');
+  check('cancelar o domínio tira o site dele', depoisDeCancelar.status === 404, String(depoisDeCancelar.status));
 
   // --- Permissões inventadas ------------------------------------------------
   const permissaoFalsa = await api('/users', {

@@ -19,6 +19,7 @@ export const MODULE_LABELS: Record<ModuleKey, string> = {
   rentals: 'Aluguel de espaços',
   reports: 'Relatórios',
   notifications: 'Notificações',
+  site: 'Site do espaço',
 };
 
 /** Uma frase curta sobre o que cada módulo entrega. */
@@ -33,6 +34,7 @@ export const MODULE_HINTS: Record<ModuleKey, string> = {
   rentals: 'Locação de espaço por turno ou diária',
   reports: 'Faturamento, ocupação e desempenho',
   notifications: 'Lembretes e avisos para a equipe e as clientes',
+  site: 'Site pronto, com serviços, equipe e horários sempre em dia',
 };
 
 /** A ordem em que os módulos aparecem nas listas. */

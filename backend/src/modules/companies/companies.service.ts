@@ -13,6 +13,7 @@ import {
   MODULE_ORDER,
 } from './company.constants';
 import type { BusinessHoursDTO, ToggleModuleDTO, UpdateCompanyDTO } from './companies.schema';
+import { siteService } from '../site/site.service';
 
 export const companiesService = {
   async get(companyId: string) {
@@ -92,6 +93,23 @@ export const companiesService = {
       throw new BadRequestError(
         `O módulo "${MODULE_LABELS[dto.module]}" não está incluído no plano ${context.plan?.name ?? 'atual'}. Faça upgrade para utilizá-lo.`,
       );
+    }
+
+    /*
+     * Desligar o site cancela o domínio próprio junto. Com o módulo desligado o
+     * site sai do ar, e seguir cobrando por um domínio que não abre nada seria
+     * cobrança por coisa nenhuma. O domínio sai antes do módulo: se o Asaas
+     * recusar a mudança de valor, nada muda e a dona vê o erro.
+     */
+    if (dto.module === ModuleKey.site && !dto.enabled) {
+      const subscription = await tenantContext.runAsSystem(
+        async () =>
+          await prisma.subscription.findUnique({
+            where: { companyId },
+            select: { domainAddon: true },
+          }),
+      );
+      if (subscription?.domainAddon) await siteService.removeDomain(companyId);
     }
 
     await prisma.companyModule.upsert({

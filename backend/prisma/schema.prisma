@@ -36,6 +36,8 @@ enum ModuleKey {
   rentals
   reports
   notifications
+  /// O site pronto do espaço (/s/{slug} ou domínio próprio). Pro e Premium.
+  site
 }
 
 enum CompanyStatus {
@@ -275,6 +277,9 @@ model Company {
   commissions           Commission[]
   notifications         Notification[]
   auditLogs             AuditLog[]
+  site                  CompanySite?
+  sitePhotos            SitePhoto[]
+  siteTestimonials      SiteTestimonial[]
 
   @@index([status])
   @@map("companies")
@@ -295,6 +300,10 @@ model Subscription {
   asaasCustomerId     String?
   asaasSubscriptionId String?      @unique
   billingType         BillingType?
+
+  /// Adicional do domínio próprio do site (studiodalu.com.br). Entra somado ao
+  /// preço do plano na mesma mensalidade — ver `billing/cobranca.ts`.
+  domainAddon Boolean @default(false)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -540,7 +549,7 @@ model Professional {
   canManageOwnAgenda   Boolean      @default(false)
   /// Aparece na página pública de agendamento.
   publicBookingEnabled Boolean      @default(true)
-  /// Endereço do link público individual: /e/{empresa}/{publicSlug}.
+  /// Endereço do link público individual: /{empresa}/agendar/{publicSlug}.
   /// Cada profissional — a dona e cada locatária — divulga o seu.
   publicSlug           String?
 
@@ -1052,4 +1061,105 @@ model AuditLog {
   @@index([companyId, createdAt])
   @@index([companyId, entity, entityId])
   @@map("audit_logs")
+}
+
+// ============================================================================
+//  SITE DO ESPAÇO
+//  Um modelo pronto, com seções fixas. Serviços, equipe, horários e endereço
+//  vêm do próprio sistema; aqui fica só o que não existe em outro lugar.
+// ============================================================================
+
+enum SiteTheme {
+  CLASSICO
+  MODERNO
+  ESCURO
+}
+
+enum SitePhotoKind {
+  GALLERY
+  BEFORE_AFTER
+}
+
+enum CustomDomainStatus {
+  /// Cadastrado, esperando o DNS apontar.
+  PENDING
+  /// Apontado e com certificado: o site abre no domínio.
+  ACTIVE
+  /// A Vercel recusou o domínio (em uso em outra conta, nome inválido).
+  ERROR
+}
+
+model CompanySite {
+  id        String  @id @default(uuid())
+  companyId String  @unique
+  /// Fora do ar até a dona publicar: o link não mostra um site pela metade.
+  published Boolean @default(false)
+  theme     SiteTheme @default(CLASSICO)
+
+  headline     String?
+  subheadline  String?
+  /// Sem foto própria, o topo usa a capa do link de agendamento.
+  heroImageUrl String?
+
+  aboutTitle    String?
+  aboutText     String?
+  aboutImageUrl String?
+
+  instagram String?
+  facebook  String?
+  tiktok    String?
+
+  showServices     Boolean @default(true)
+  showPrices       Boolean @default(true)
+  showTeam         Boolean @default(true)
+  showGallery      Boolean @default(true)
+  showBeforeAfter  Boolean @default(true)
+  showTestimonials Boolean @default(true)
+  showLocation     Boolean @default(true)
+
+  /// Guardado sem "www." e em minúsculas; o site responde nos dois.
+  customDomain          String?             @unique
+  customDomainStatus    CustomDomainStatus?
+  customDomainCheckedAt DateTime?
+  /// Registros que a Vercel pede quando o domínio já passou por outra conta.
+  customDomainVerification Json?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@map("company_sites")
+}
+
+model SitePhoto {
+  id        String        @id @default(uuid())
+  companyId String
+  kind      SitePhotoKind @default(GALLERY)
+  /// Na galeria, a foto; no antes e depois, o "depois".
+  url       String
+  beforeUrl String?
+  caption   String?
+  sortOrder Int           @default(0)
+  createdAt DateTime      @default(now())
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@index([companyId, kind, sortOrder])
+  @@map("site_photos")
+}
+
+model SiteTestimonial {
+  id         String   @id @default(uuid())
+  companyId  String
+  authorName String
+  text       String
+  rating     Int      @default(5)
+  sortOrder  Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@index([companyId, sortOrder])
+  @@map("site_testimonials")
 }

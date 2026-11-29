@@ -17,6 +17,7 @@ import {
 import { mailer } from '../../shared/services/mailer.service';
 import { logger } from '../../shared/utils/logger';
 import { trocarPlano } from '../companies/planChange';
+import { cobrancaMensal } from './cobranca';
 
 /**
  * Mensalidade do SaaS, cobrada pelo Asaas.
@@ -298,8 +299,7 @@ export const billingService = {
     }
 
     const customerId = await ensureAsaasCustomer(subscription);
-    const value = Number(subscription.plan.price);
-    const description = `CliniStudio — plano ${subscription.plan.name}`;
+    const { value, description } = cobrancaMensal(subscription.plan, subscription.domainAddon);
 
     if (subscription.asaasSubscriptionId) {
       await asaas.updateSubscription(subscription.asaasSubscriptionId, {

@@ -19,7 +19,7 @@ import {
 } from '../../shared/utils/jwt';
 import { twoFactorService } from './twoFactor.service';
 import { PERMISSIONS, resolvePermissions } from '../../shared/middlewares/rbac';
-import { uniqueSlug } from '../../shared/utils/slug';
+import { SLUGS_RESERVADOS, uniqueSlug } from '../../shared/utils/slug';
 import { env } from '../../config/env';
 import { DEFAULT_BUSINESS_HOURS } from '../companies/company.constants';
 import {
@@ -346,10 +346,19 @@ export const authService = {
         );
       }
 
-      const slug = await uniqueSlug(dto.company.name, async (candidate) => {
-        const found = await prisma.company.findUnique({ where: { slug: candidate }, select: { id: true } });
-        return Boolean(found);
-      });
+      // O slug vira o endereço público (clinistudio.com.br/{slug}): nunca o
+      // nome de uma página do sistema.
+      const slug = await uniqueSlug(
+        dto.company.name,
+        async (candidate) => {
+          const found = await prisma.company.findUnique({
+            where: { slug: candidate },
+            select: { id: true },
+          });
+          return Boolean(found);
+        },
+        SLUGS_RESERVADOS,
+      );
 
       // O teste é do "Começar teste grátis". Quem clicou em "Assinar" já
       // decidiu pagar: entra aguardando a primeira mensalidade, sem teste. Sem

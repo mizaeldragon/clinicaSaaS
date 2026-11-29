@@ -6,11 +6,12 @@ import { getPagination, paginated } from '../../shared/utils/http';
 import { hashPassword } from '../../shared/utils/hash';
 import { asaas } from '../../shared/integrations/asaas';
 import { breachMessage, checkBreachedPassword } from '../../shared/services/breachedPassword.service';
-import { uniqueSlug } from '../../shared/utils/slug';
+import { SLUGS_RESERVADOS, uniqueSlug } from '../../shared/utils/slug';
 import { invalidateCompanyContext } from '../../shared/services/companyContext.service';
 import { CORE_MODULES, DEFAULT_BUSINESS_HOURS } from '../companies/company.constants';
 import { trocarPlano } from '../companies/planChange';
 import { billingService } from '../billing/billing.service';
+import { cobrancaMensal } from '../billing/cobranca';
 import { logger } from '../../shared/utils/logger';
 
 function num(value: unknown): number {
@@ -180,8 +181,13 @@ export const adminService = {
       const duplicated = await prisma.user.findFirst({ where: { email: dto.adminEmail } });
       if (duplicated) throw new BadRequestError('Já existe um usuário com este e-mail');
 
-      const slug = await uniqueSlug(dto.name, async (candidate) =>
-        Boolean(await prisma.company.findUnique({ where: { slug: candidate }, select: { id: true } })),
+      const slug = await uniqueSlug(
+        dto.name,
+        async (candidate) =>
+          Boolean(
+            await prisma.company.findUnique({ where: { slug: candidate }, select: { id: true } }),
+          ),
+        SLUGS_RESERVADOS,
       );
 
       const trialEndsAt = new Date();
@@ -296,10 +302,10 @@ export const adminService = {
     // O Asaas primeiro: se ele recusar, nada muda aqui e o painel não fica
     // anunciando um plano que não está sendo cobrado.
     if (subscription.asaasSubscriptionId && asaas.isEnabled()) {
-      await asaas.updateSubscription(subscription.asaasSubscriptionId, {
-        value: Number(plan.price),
-        description: `CliniStudio — plano ${plan.name}`,
-      });
+      await asaas.updateSubscription(
+        subscription.asaasSubscriptionId,
+        cobrancaMensal(plan, subscription.domainAddon),
+      );
     }
 
     const result = await trocarPlano(id, plan);
@@ -453,7 +459,7 @@ export const adminService = {
           asaasSubscriptionId: { not: null },
           status: { not: SubscriptionStatus.CANCELED },
         },
-        select: { companyId: true, asaasSubscriptionId: true },
+        select: { companyId: true, asaasSubscriptionId: true, domainAddon: true },
       }),
     );
 
@@ -462,10 +468,10 @@ export const adminService = {
     if (asaas.isEnabled() && (dto.price !== undefined || dto.name !== undefined)) {
       for (const assinatura of assinaturas) {
         try {
-          await asaas.updateSubscription(assinatura.asaasSubscriptionId!, {
-            value: Number(updated.price),
-            description: `CliniStudio — plano ${updated.name}`,
-          });
+          await asaas.updateSubscription(
+            assinatura.asaasSubscriptionId!,
+            cobrancaMensal(updated, assinatura.domainAddon),
+          );
           await resincronizarCobrancas(assinatura.companyId);
           atualizadas += 1;
         } catch (error) {

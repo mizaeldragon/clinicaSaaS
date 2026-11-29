@@ -1197,6 +1197,163 @@
   color: #fff;
 }
 
+/* O sétimo cartão, do site pronto: a fileira inteira, com um site desenhado
+   ao lado do texto. Subir 8px no hover, num cartão desta largura, parece a
+   página pulando — aqui ele só ganha sombra. */
+.lp-modulo-site {
+  grid-column: 1 / -1;
+  min-height: 0;
+}
+
+.lp-modulo-site:hover {
+  transform: none;
+}
+
+.lp-modulo-site-grade {
+  position: relative;
+  display: grid;
+  gap: 32px;
+  align-items: center;
+}
+
+@media (min-width: 860px) {
+  .lp-modulo-site-grade {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: 48px;
+  }
+}
+
+.lp-modulo-site-texto {
+  display: flex;
+  flex-direction: column;
+}
+
+.lp-site-mock {
+  border-radius: 16px;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid rgba(27, 32, 68, 0.1);
+  box-shadow: 0 26px 50px -34px rgba(27, 32, 68, 0.55);
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.lp-modulo-site:hover .lp-site-mock {
+  transform: translateY(-6px);
+}
+
+.lp-site-mock-barra {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  background: #f4efe9;
+  border-bottom: 1px solid rgba(27, 32, 68, 0.08);
+}
+
+.lp-site-mock-barra i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(27, 32, 68, 0.18);
+}
+
+.lp-site-mock-barra span {
+  margin-left: 10px;
+  flex: 1;
+  max-width: 220px;
+  font-size: 11px;
+  color: var(--cinza-2);
+  background: #fff;
+  border-radius: 100px;
+  padding: 4px 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lp-site-mock-corpo {
+  padding: 22px 22px 24px;
+}
+
+.lp-site-mock-hero {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 18px;
+  align-items: center;
+}
+
+.lp-site-mock-hero > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lp-site-mock-hero b {
+  display: block;
+  height: 14px;
+  border-radius: 4px;
+  background: var(--tinta);
+}
+
+.lp-site-mock-hero b + b {
+  width: 70%;
+}
+
+.lp-site-mock-hero em {
+  display: block;
+  width: 85%;
+  height: 7px;
+  margin: 4px 0 6px;
+  border-radius: 4px;
+  background: rgba(27, 32, 68, 0.14);
+}
+
+.lp-site-mock-hero u {
+  align-self: flex-start;
+  text-decoration: none;
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: #fff;
+  background: var(--rosa);
+  border-radius: 100px;
+  padding: 7px 12px;
+  white-space: nowrap;
+}
+
+.lp-site-mock figure {
+  margin: 0;
+  border-radius: 10px;
+  background:
+    radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.55), transparent 55%),
+    linear-gradient(135deg, #f3c9d2, #e9a6b6 55%, #d98399);
+}
+
+.lp-site-mock-hero figure {
+  aspect-ratio: 4 / 3;
+  border-radius: 999px 999px 12px 12px;
+}
+
+.lp-site-mock-fotos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.lp-site-mock-fotos figure {
+  aspect-ratio: 4 / 3;
+}
+
+.lp-site-mock-fotos figure:nth-child(2) {
+  background: linear-gradient(135deg, #efe3d6, #d8c2ab);
+}
+
+.lp-site-mock-fotos figure:nth-child(3) {
+  background: linear-gradient(135deg, #e0dcef, #b9b2d8);
+}
+
 /* -------------------------------------------------------- agenda online */
 
 .lp-agenda {

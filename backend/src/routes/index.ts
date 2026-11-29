@@ -24,6 +24,7 @@ import { subscriptionsRoutes } from '../modules/subscriptions/subscriptions.rout
 import { adminRoutes } from '../modules/admin/admin.routes';
 import { auditRoutes } from '../modules/audit/audit.routes';
 import { uploadsRoutes } from '../modules/uploads/uploads.routes';
+import { publicSiteRoutes, siteRoutes } from '../modules/site/site.routes';
 import { billingRoutes } from '../modules/billing/billing.routes';
 import { webhookRoutes } from '../modules/billing/webhook.routes';
 import { requireActiveSubscription } from '../shared/middlewares/subscription';
@@ -39,6 +40,9 @@ routes.use('/auth', authRoutes);
 
 // Página pública de agendamento — sem login, isolada pelo slug da empresa.
 routes.use('/public/:slug', publicRoutes);
+
+// O site do espaço — pelo endereço /{slug} ou pelo domínio próprio da dona.
+routes.use('/public-site', publicSiteRoutes);
 
 // Webhook do gateway de pagamento. Autenticado por token combinado, não por
 // sessão — quem chama é o Asaas, não uma pessoa.
@@ -81,6 +85,7 @@ secured.use('/reports', reportsRoutes);
 secured.use('/insights', insightsRoutes);
 secured.use('/audit-logs', auditRoutes);
 secured.use('/uploads', uploadsRoutes);
+secured.use('/site', siteRoutes);
 
 // Painel do SaaS (super admin)
 secured.use('/admin', adminRoutes);

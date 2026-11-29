@@ -17,6 +17,7 @@ const ALL_MODULES: ModuleKey[] = [
   'rentals',
   'reports',
   'notifications',
+  'site',
 ];
 
 /**
@@ -68,7 +69,7 @@ async function seedPlans({ producao = false }: { producao?: boolean } = {}) {
       name: 'Pro',
       slug: 'pro',
       description:
-        'Para a equipe: agenda, financeiro, comissões, relatórios e inteligência (risco de falta, encaixes e resumo do mês).',
+        'Para a equipe: agenda, financeiro, comissões, relatórios, inteligência (risco de falta, encaixes e resumo do mês) e o site pronto do seu espaço.',
       price: 300,
       trialDays: 5,
       maxUsers: 8,
@@ -86,6 +87,7 @@ async function seedPlans({ producao = false }: { producao?: boolean } = {}) {
         'commissions',
         'reports',
         'notifications',
+        'site',
       ],
       sortOrder: 1,
     },
@@ -558,6 +560,53 @@ async function seedDemoCompany() {
       paidAt: new Date(monthStart.getFullYear(), monthStart.getMonth(), e.day),
       categoryId: expenseCategories.find((c) => c.name === e.category)?.id,
     })),
+  });
+
+  // O site pronto, já publicado: é o que o Pro mostra na demonstração. Fotos
+  // ficam de fora — o seed não tem imagens, e o modelo se vira sem elas. O
+  // agendamento online segue desligado (tests/shared-space.mjs conta com isso):
+  // os botões do site caem no WhatsApp, que é o caminho de quem não usa o link.
+  await prisma.company.update({
+    where: { id: companyId },
+    data: {
+      publicDescription:
+        'Estética facial e corporal, unhas e sobrancelhas num espaço pensado para você desacelerar.',
+      site: {
+        create: {
+          published: true,
+          theme: 'CLASSICO',
+          headline: 'Sua pele, no seu tempo',
+          subheadline:
+            'Estética facial e corporal, unhas e sobrancelhas com hora marcada e sem espera.',
+          aboutTitle: 'Um espaço feito para você desacelerar',
+          aboutText:
+            'A Clínica Bella nasceu em 2018 com uma ideia simples: atendimento sem pressa, com protocolo pensado para cada pele.\n\nHoje somos uma equipe de especialistas em estética facial, corporal e unhas, num espaço tranquilo no coração de São Paulo.',
+          instagram: 'clinicabella',
+        },
+      },
+      siteTestimonials: {
+        create: [
+          {
+            authorName: 'Fernanda Lima',
+            text: 'Fiz a limpeza de pele com a Juliana e saí outra pessoa. Atendimento impecável do começo ao fim.',
+            rating: 5,
+            sortOrder: 0,
+          },
+          {
+            authorName: 'Patrícia Gomes',
+            text: 'Marco tudo pelo link, em dois minutos. Nunca mais fiquei esperando no WhatsApp.',
+            rating: 5,
+            sortOrder: 1,
+          },
+          {
+            authorName: 'Camila Rocha',
+            text: 'Espaço lindo, cheiroso e muito organizado. Virei cliente fiel das unhas.',
+            rating: 5,
+            sortOrder: 2,
+          },
+        ],
+      },
+    },
   });
 
   console.log(`✔ Empresa demo "Clínica Bella" criada com ${created} agendamentos`);
@@ -1124,7 +1173,7 @@ async function seedSharedSpace() {
   console.log(`✔ "Espaço Márcia Vaz" criado — 3 áreas, 3 turnos e ${bookings} reservas`);
   console.log('  Dona:       marcia@marciavaz.com.br / marcia@12345');
   console.log('  Locatárias: ana@marciavaz.com.br e bia@marciavaz.com.br / marcia@12345');
-  console.log(`  Link público: /e/${slug}`);
+  console.log(`  Link público: /${slug}/agendar`);
 }
 
 

@@ -184,6 +184,9 @@ export const api = {
   put: <T>(path: string, body?: unknown) => request<T>(path, { method: 'PUT', body }),
   delete: <T>(path: string, body?: unknown) => request<T>(path, { method: 'DELETE', body }),
   public: {
+    /** Sem o token de quem está logado: o site é aberto e pode estar noutro domínio. */
+    get: <T>(path: string, params?: Record<string, unknown>) =>
+      request<T>(path, { params, skipAuth: true }),
     post: <T>(path: string, body?: unknown) =>
       request<T>(path, { method: 'POST', body, skipAuth: true }),
   },

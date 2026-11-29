@@ -8,7 +8,8 @@ export type ModuleKey =
   | 'resources'
   | 'rentals'
   | 'reports'
-  | 'notifications';
+  | 'notifications'
+  | 'site';
 
 export type UserRole =
   | 'SUPER_ADMIN'
@@ -175,7 +176,7 @@ export interface Professional {
   /** Deixa ela marcar e remarcar na própria agenda. Locatária sempre pode. */
   canManageOwnAgenda?: boolean;
   publicBookingEnabled?: boolean;
-  /** Endereço do link público individual: /e/{empresa}/{publicSlug}. */
+  /** Endereço do link público individual: /{empresa}/agendar/{publicSlug}. */
   publicSlug?: string | null;
   isActive: boolean;
   workingHours?: WorkingHour[];

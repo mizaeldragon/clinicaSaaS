@@ -19,6 +19,7 @@ export const MODULE_ORDER: ModuleKey[] = [
   ModuleKey.commissions,
   ModuleKey.reports,
   ModuleKey.notifications,
+  ModuleKey.site,
 ];
 
 export const MODULE_LABELS: Record<ModuleKey, string> = {
@@ -32,6 +33,7 @@ export const MODULE_LABELS: Record<ModuleKey, string> = {
   rentals: 'Aluguel de Espaços',
   reports: 'Relatórios',
   notifications: 'Notificações',
+  site: 'Site do espaço',
 };
 
 export const MODULE_DESCRIPTIONS: Record<ModuleKey, string> = {
@@ -45,6 +47,7 @@ export const MODULE_DESCRIPTIONS: Record<ModuleKey, string> = {
   rentals: 'Contratos de aluguel de espaços com cobrança recorrente',
   reports: 'Relatórios gerenciais de atendimentos, faturamento e equipe',
   notifications: 'Lembretes e avisos internos, por e-mail e (futuro) WhatsApp',
+  site: 'Site pronto do espaço, com serviços, equipe e horários sempre atualizados',
 };
 
 /** Horário de funcionamento padrão criado no cadastro (seg–sex 9–19, sáb 9–17). */

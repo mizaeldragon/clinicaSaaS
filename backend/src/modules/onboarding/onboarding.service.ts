@@ -27,6 +27,8 @@ export function deriveModules(dto: OnboardingDTO): ModuleKey[] {
   modules.add(ModuleKey.financial);
   modules.add(ModuleKey.reports);
   modules.add(ModuleKey.notifications);
+  // Fica de fora sozinho onde o plano não tem: volta em `blocked`.
+  modules.add(ModuleKey.site);
 
   return [...modules];
 }

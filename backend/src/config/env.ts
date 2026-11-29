@@ -21,7 +21,9 @@ const envSchema = z.object({
 
   JWT_SECRET: z.string().min(16, 'JWT_SECRET precisa ter ao menos 16 caracteres'),
   JWT_EXPIRES_IN: z.string().default('15m'),
-  REFRESH_TOKEN_SECRET: z.string().min(16, 'REFRESH_TOKEN_SECRET precisa ter ao menos 16 caracteres'),
+  REFRESH_TOKEN_SECRET: z
+    .string()
+    .min(16, 'REFRESH_TOKEN_SECRET precisa ter ao menos 16 caracteres'),
   REFRESH_TOKEN_EXPIRES_DAYS: z.coerce.number().default(30),
 
   REDIS_URL: z.string().default('redis://localhost:6379'),
@@ -97,6 +99,18 @@ const envSchema = z.object({
    */
   BILLING_GRACE_DAYS: z.coerce.number().default(5),
 
+  // ------------------------------------------------------- site do espaço
+  /** Quanto o domínio próprio soma à mensalidade, em reais. */
+  SITE_DOMAIN_PRICE: z.coerce.number().min(0).default(19.9),
+  /**
+   * Vercel, onde o painel está hospedado. Com o token, o domínio próprio que a
+   * dona cadastra entra sozinho no projeto; sem ele, fica pendente até alguém
+   * adicionar à mão em Settings → Domains.
+   */
+  VERCEL_TOKEN: z.string().optional(),
+  VERCEL_PROJECT_ID: z.string().optional(),
+  VERCEL_TEAM_ID: z.string().optional(),
+
   // ------------------------------------------------------------------ e-mail
   /**
    * Envio pela API do Resend, por HTTPS. É o caminho em produção: o Railway
@@ -127,13 +141,17 @@ if (!parsed.success) {
 
 export const env = {
   ...parsed.data,
-  corsOrigins: parsed.data.CORS_ORIGINS.split(',').map((o) => o.trim()).filter(Boolean),
+  corsOrigins: parsed.data.CORS_ORIGINS.split(',')
+    .map((o) => o.trim())
+    .filter(Boolean),
   isProduction: parsed.data.NODE_ENV === 'production',
   isDevelopment: parsed.data.NODE_ENV === 'development',
   /** Cobrança só existe se houver chave do Asaas. */
   billingEnabled: Boolean(parsed.data.ASAAS_API_KEY),
   /** Sem Resend e sem SMTP o e-mail é registrado no log em vez de enviado. */
   mailEnabled: Boolean(parsed.data.RESEND_API_KEY || parsed.data.SMTP_HOST),
+  /** Domínio próprio entra sozinho na Vercel só com token e projeto. */
+  vercelEnabled: Boolean(parsed.data.VERCEL_TOKEN && parsed.data.VERCEL_PROJECT_ID),
 };
 
 export type Env = typeof env;

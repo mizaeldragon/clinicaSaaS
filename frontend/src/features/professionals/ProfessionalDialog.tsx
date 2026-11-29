@@ -128,7 +128,7 @@ export function ProfessionalDialog({
             rounded="full"
             value={form.avatarUrl}
             onChange={(url) => set('avatarUrl', url)}
-            hint="Aparece na agenda e no link público dela. JPG, PNG ou WEBP, até 4 MB."
+            hint="Aparece na agenda e no link público dela. JPG, PNG ou WEBP, até 10 MB."
           />
 
           <div className="grid gap-4 sm:grid-cols-2">

@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/primitives';
 import { api } from '@/lib/api';
 import { cn } from '@/lib/utils';
 
-const MAX_BYTES = 4 * 1024 * 1024;
+const MAX_BYTES = 10 * 1024 * 1024;
 
 /**
  * Envio de imagem com prévia.
@@ -41,7 +41,7 @@ export function ImageUpload({
 
   async function send(file: File) {
     if (file.size > MAX_BYTES) {
-      toast.error('A imagem precisa ter no máximo 4 MB');
+      toast.error('A imagem precisa ter no máximo 10 MB');
       return;
     }
 
@@ -95,7 +95,7 @@ export function ImageUpload({
         </div>
       </div>
 
-      <p className="text-xs text-muted-foreground">{hint ?? 'JPG, PNG ou WEBP, até 4 MB.'}</p>
+      <p className="text-xs text-muted-foreground">{hint ?? 'JPG, PNG ou WEBP, até 10 MB.'}</p>
 
       <input
         ref={input}

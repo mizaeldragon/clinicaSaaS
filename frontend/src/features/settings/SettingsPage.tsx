@@ -419,7 +419,7 @@ export function SettingsPage() {
                 label="Logo"
                 value={form.logoUrl}
                 onChange={(url) => setForm((f) => ({ ...f, logoUrl: url }))}
-                hint="Aparece no painel e na página pública de agendamento. JPG, PNG ou WEBP, até 4 MB."
+                hint="Aparece no painel e na página pública de agendamento. JPG, PNG ou WEBP, até 10 MB."
               />
 
               <div className="space-y-1.5">
@@ -563,7 +563,7 @@ export function SettingsPage() {
                       quatro centímetros e o endereço aparecia cortado logo no
                       "https://" — justamente o pedaço que não interessa. */}
                   <div className="flex flex-col gap-2 sm:flex-row">
-                    <Input readOnly value={`${window.location.origin}/e/${company.slug}`} />
+                    <Input readOnly value={`${window.location.origin}/${company.slug}/agendar`} />
                     {/* Os dois botões dividem a linha embaixo do campo; no
                         desktop voltam para o lado dele. */}
                     <div className="flex gap-2">
@@ -573,7 +573,7 @@ export function SettingsPage() {
                         className="flex-1 sm:flex-none"
                         onClick={() => {
                           void navigator.clipboard
-                            .writeText(`${window.location.origin}/e/${company.slug}`)
+                            .writeText(`${window.location.origin}/${company.slug}/agendar`)
                             .then(() => toast.success('Link copiado'))
                             .catch(() => toast.error('Não foi possível copiar'));
                         }}
@@ -582,7 +582,7 @@ export function SettingsPage() {
                         Copiar
                       </Button>
                       <Button type="button" variant="outline" className="flex-1 sm:flex-none" asChild>
-                        <a href={`/e/${company.slug}`} target="_blank" rel="noreferrer">
+                        <a href={`/${company.slug}/agendar`} target="_blank" rel="noreferrer">
                           <ExternalLink />
                           Abrir
                         </a>

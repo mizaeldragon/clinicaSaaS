@@ -42,6 +42,10 @@ const TENANT_MODELS = new Set<string>([
   'Shift',
   'ResourceShiftPrice',
   'RentalBooking',
+  // O site do espaço: textos, fotos e depoimentos são de uma empresa só.
+  'CompanySite',
+  'SitePhoto',
+  'SiteTestimonial',
 ]);
 
 const WHERE_OPERATIONS = new Set([

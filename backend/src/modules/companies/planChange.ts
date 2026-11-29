@@ -16,6 +16,10 @@ import { CORE_MODULES } from './company.constants';
  * "O que ele trouxe" é o que está no plano novo e não estava no antigo. Um
  * módulo que os dois planos têm e a dona desligou de propósito continua
  * desligado — trocar de plano não é motivo para desfazer a escolha dela.
+ *
+ * O domínio próprio do site vai junto com o módulo: num plano sem site, o
+ * adicional deixa de existir (e de ser cobrado — `cobrancaMensal` já o ignora).
+ * O domínio fica guardado no cadastro do site para quando ela voltar.
  */
 export async function trocarPlano(companyId: string, plan: Plan) {
   return tenantContext.runAsSystem(async () => {
@@ -34,7 +38,13 @@ export async function trocarPlano(companyId: string, plan: Plan) {
     );
 
     await prisma.$transaction([
-      prisma.subscription.update({ where: { companyId }, data: { planId: plan.id } }),
+      prisma.subscription.update({
+        where: { companyId },
+        data: {
+          planId: plan.id,
+          ...(plan.modules.includes('site') ? {} : { domainAddon: false }),
+        },
+      }),
       prisma.companyModule.updateMany({
         where: { companyId, module: { in: desligar } },
         data: { enabled: false },
