@@ -285,7 +285,7 @@ const DUVIDAS = [
   ],
   [
     'Como funciona o site do espaço?',
-    'No Pro e no Premium você ganha um site pronto: escolhe o estilo, sobe as fotos da galeria e do antes e depois, e publica. Serviços, preços, equipe e horários vêm do sistema, sempre atualizados. Ele abre no endereço do CliniStudio sem custo; para usar um domínio seu, como studiodalu.com.br, há um adicional na mensalidade.',
+    'No Pro e no Premium você ganha um site pronto: escolhe o estilo, sobe as fotos da galeria e do antes e depois, e publica. Serviços, preços, equipe e horários vêm do sistema, sempre atualizados. Ele abre no endereço do CliniStudio sem custo. Em breve, também vai dar para usar um domínio seu, como studiodalu.com.br.',
   ],
 ];
 

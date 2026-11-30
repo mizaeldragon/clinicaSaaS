@@ -219,6 +219,8 @@ function resumoDoDominio(
 ) {
   return {
     preco: env.SITE_DOMAIN_PRICE,
+    /** Falso enquanto a contratação está fechada (SITE_DOMAIN_ENABLED). */
+    disponivel: env.SITE_DOMAIN_ENABLED,
     contratado: domainAddon && planoTemSite,
     automatico: vercel.isEnabled(),
     nome: site.customDomain,
@@ -512,6 +514,9 @@ export const siteService = {
    * domínio sai da Vercel e nada fica pela metade.
    */
   async setDomain(companyId: string, bruto: string) {
+    if (!env.SITE_DOMAIN_ENABLED) {
+      throw new AppError('O domínio próprio chega em breve.', 403, 'COMING_SOON');
+    }
     const dominio = normalizarDominio(bruto);
     validarDominio(dominio);
 

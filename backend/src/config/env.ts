@@ -100,6 +100,15 @@ const envSchema = z.object({
   BILLING_GRACE_DAYS: z.coerce.number().default(5),
 
   // ------------------------------------------------------- site do espaço
+  /**
+   * Libera a contratação do domínio próprio. Desligado, o editor mostra o
+   * cartão como "em breve" e a API recusa contratar — ninguém passa a pagar o
+   * adicional antes de ele funcionar. Cancelar e conferir seguem liberados.
+   */
+  SITE_DOMAIN_ENABLED: z
+    .string()
+    .default('false')
+    .transform((v) => v === 'true'),
   /** Quanto o domínio próprio soma à mensalidade, em reais. */
   SITE_DOMAIN_PRICE: z.coerce.number().min(0).default(19.9),
   /**

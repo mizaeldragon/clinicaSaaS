@@ -797,27 +797,47 @@ const run = async () => {
   const luPublico = await api(`/public-site/s/${luEmpresa.slug}`);
   check('nem tem site no ar', luPublico.status === 404, String(luPublico.status));
 
-  // Domínio próprio: .localhost só é aceito fora de produção, para este teste.
-  const dominio = await api('/site/domain', {
-    method: 'PUT',
-    token: bella.accessToken,
-    body: { domain: 'smoke-bella.localhost' },
-  });
-  const peloDominio = await api('/public-site/d/smoke-bella.localhost');
-  check(
-    'contratar o domínio próprio põe o site no ar nele',
-    dominio.status === 200 && peloDominio.status === 200,
-    `${dominio.status}/${peloDominio.status}`,
-  );
-  const reservado = await api('/site/domain', {
-    method: 'PUT',
-    token: bella.accessToken,
-    body: { domain: 'clinistudio.com.br' },
-  });
-  check('domínio do próprio CliniStudio é recusado', reservado.status === 400, String(reservado.status));
-  await api('/site/domain', { method: 'DELETE', token: bella.accessToken });
-  const depoisDeCancelar = await api('/public-site/d/smoke-bella.localhost');
-  check('cancelar o domínio tira o site dele', depoisDeCancelar.status === 404, String(depoisDeCancelar.status));
+  // Domínio próprio: fechado ("em breve") até SITE_DOMAIN_ENABLED=true. Rode o
+  // smoke com e sem a variável para cobrir os dois lados.
+  const editorDominio = await api('/site', { token: bella.accessToken });
+  if (!editorDominio.data?.dominio?.disponivel) {
+    const fechado = await api('/site/domain', {
+      method: 'PUT',
+      token: bella.accessToken,
+      body: { domain: 'smoke-bella.localhost' },
+    });
+    check(
+      'domínio próprio "em breve" não deixa contratar',
+      fechado.status === 403 && fechado.data?.error?.code === 'COMING_SOON',
+      `${fechado.status} ${JSON.stringify(fechado.data)}`,
+    );
+    const comAdicional = await db.subscription.findFirst({
+      where: { companyId: bella.company.id, domainAddon: true },
+    });
+    check('e nada entra na cobrança', !comAdicional);
+  } else {
+    // .localhost só é aceito fora de produção, para este teste.
+    const dominio = await api('/site/domain', {
+      method: 'PUT',
+      token: bella.accessToken,
+      body: { domain: 'smoke-bella.localhost' },
+    });
+    const peloDominio = await api('/public-site/d/smoke-bella.localhost');
+    check(
+      'contratar o domínio próprio põe o site no ar nele',
+      dominio.status === 200 && peloDominio.status === 200,
+      `${dominio.status}/${peloDominio.status}`,
+    );
+    const reservado = await api('/site/domain', {
+      method: 'PUT',
+      token: bella.accessToken,
+      body: { domain: 'clinistudio.com.br' },
+    });
+    check('domínio do próprio CliniStudio é recusado', reservado.status === 400, String(reservado.status));
+    await api('/site/domain', { method: 'DELETE', token: bella.accessToken });
+    const depoisDeCancelar = await api('/public-site/d/smoke-bella.localhost');
+    check('cancelar o domínio tira o site dele', depoisDeCancelar.status === 404, String(depoisDeCancelar.status));
+  }
 
   // --- Permissões inventadas ------------------------------------------------
   const permissaoFalsa = await api('/users', {

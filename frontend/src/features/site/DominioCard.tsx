@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { CheckCircle2, Copy, ExternalLink, Globe, RefreshCw, Trash2 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { CheckCircle2, Copy, ExternalLink, Globe, RefreshCw, Sparkles, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useSiteMutations, type SiteEditorData } from '@/api/site';
 import { Badge } from '@/components/ui/badge';
@@ -55,6 +55,45 @@ function Registros({ linhas }: { linhas: { tipo: string; nome: string; valor: st
           ))}
         </tbody>
       </table>
+    </div>
+  );
+}
+
+/**
+ * O domínio próprio enquanto a contratação está fechada: o cartão de verdade,
+ * borrado e sem resposta a clique ou teclado, com o aviso por cima. Quem já
+ * tem domínio cadastrado continua vendo o cartão normal (ver SiteEditorPage).
+ */
+export function DominioEmBreve({ data }: { data: SiteEditorData }) {
+  const fundo = useRef<HTMLDivElement>(null);
+  // `inert` tira o cartão do Tab e do leitor de tela; o React 18 ainda não
+  // conhece o atributo, então vai direto no elemento.
+  useEffect(() => {
+    fundo.current?.setAttribute('inert', '');
+  }, []);
+
+  return (
+    <div className="relative">
+      <div
+        ref={fundo}
+        aria-hidden
+        className="pointer-events-none select-none opacity-60 blur-[3px]"
+      >
+        <DominioCard data={data} />
+      </div>
+      <div className="absolute inset-0 flex items-center justify-center p-4">
+        <div className="max-w-sm rounded-xl border bg-background/95 px-5 py-4 text-center shadow-lg">
+          <Badge>
+            <Sparkles />
+            Em breve
+          </Badge>
+          <p className="mt-2 font-semibold">Domínio próprio</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Logo você vai poder usar um endereço só seu, como studiodalu.com.br. Enquanto isso, o
+            seu site já funciona no endereço do CliniStudio.
+          </p>
+        </div>
+      </div>
     </div>
   );
 }

@@ -22,7 +22,7 @@ import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 import { AntesDepoisEditor, GaleriaEditor } from './FotosEditor';
 import { DepoimentosEditor } from './DepoimentosEditor';
-import { DominioCard } from './DominioCard';
+import { DominioCard, DominioEmBreve } from './DominioCard';
 import { PreviaDoSite } from './PreviaDoSite';
 
 /** Os campos do rascunho: tudo o que só vale depois de "Salvar". */
@@ -280,8 +280,10 @@ export function SiteEditorPage() {
                   </div>
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  Coloque na bio do Instagram e no perfil do Google. Quer o seu próprio endereço?
-                  Veja “Domínio próprio” no fim da página.
+                  Coloque na bio do Instagram e no perfil do Google.
+                  {data.dominio.disponivel
+                    ? ' Quer o seu próprio endereço? Veja “Domínio próprio” no fim da página.'
+                    : ' Em breve, você também vai poder usar um endereço só seu.'}
                 </p>
               </div>
 
@@ -489,7 +491,11 @@ export function SiteEditorPage() {
             <DepoimentosEditor depoimentos={data.testimonials} limite={data.limites.depoimentos} />
           </Bloco>
 
-          <DominioCard data={data} />
+          {data.dominio.disponivel || data.dominio.nome ? (
+            <DominioCard data={data} />
+          ) : (
+            <DominioEmBreve data={data} />
+          )}
         </div>
 
         {/* ---------------------------------------------- prévia ao lado */}

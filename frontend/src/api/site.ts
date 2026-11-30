@@ -81,6 +81,8 @@ export interface SiteEditorData {
   enderecoPadrao: string;
   dominio: {
     preco: number;
+    /** Falso enquanto a contratação do domínio está fechada ("em breve"). */
+    disponivel: boolean;
     contratado: boolean;
     automatico: boolean;
     nome: string | null;
