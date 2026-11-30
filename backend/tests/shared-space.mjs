@@ -623,7 +623,14 @@ const run = async () => {
   const table02 = resources.data.data.find((r) => r.name.includes('02'));
 
   const nextMonday = nextWeekday(1);
-  const monthEnd = new Date(nextMonday.getFullYear(), nextMonday.getMonth() + 1, 0);
+  // "O mês inteiro" vai até o último dia do mês, ao meio-dia como nextMonday.
+  // Perto da virada a próxima segunda pode ser o próprio último dia (30/11), e
+  // aí o período ficaria vazio ou invertido; com menos de 4 semanas pela
+  // frente, vale o fim do mês seguinte.
+  let monthEnd = new Date(nextMonday.getFullYear(), nextMonday.getMonth() + 1, 0, 12);
+  if (monthEnd - nextMonday < 27 * 86_400_000) {
+    monthEnd = new Date(nextMonday.getFullYear(), nextMonday.getMonth() + 2, 0, 12);
+  }
 
   // (a) A semana inteira, um turno por dia.
   const weekAhead = new Date(nextMonday);
