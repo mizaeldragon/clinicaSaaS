@@ -97,7 +97,7 @@ const envSchema = z.object({
    * Dias de tolerância depois do vencimento antes de trancar o painel. O boleto
    * compensa em dias úteis; trancar no dia seguinte puniria quem já pagou.
    */
-  BILLING_GRACE_DAYS: z.coerce.number().default(5),
+  BILLING_GRACE_DAYS: z.coerce.number().default(2),
 
   // ------------------------------------------------------- site do espaço
   /**

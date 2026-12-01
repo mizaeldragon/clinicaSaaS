@@ -470,6 +470,6 @@ async function notifyCompany(
       `A mensalidade de ${valor} venceu e ainda não foi identificada.\n\n` +
       `Você tem ${env.BILLING_GRACE_DAYS} dias para regularizar antes que o acesso seja bloqueado. ` +
       `Se já pagou, pode ignorar este aviso — a confirmação do banco leva até dois dias úteis.`,
-    action: { label: 'Ver a cobrança', url: `${env.APP_URL}/app/settings/billing` },
+    action: { label: 'Ver a cobrança', url: `${env.APP_URL}/app/configuracoes?tab=plano` },
   });
 }

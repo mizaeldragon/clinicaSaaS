@@ -244,7 +244,7 @@ spam é o mesmo que link nenhum.
 ASAAS_API_KEY=<do painel do Asaas>
 ASAAS_ENV=production
 ASAAS_WEBHOOK_TOKEN=<você inventa>
-BILLING_GRACE_DAYS=5
+BILLING_GRACE_DAYS=2
 ```
 
 No painel do Asaas, cadastre o webhook em
